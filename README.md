@@ -8,7 +8,7 @@ CoachMate is a full-stack web application for coaching institute teachers and ad
 
 ---
 
-## Tech Stack
+### 🛠️Tech Stack
 
 - **Frontend:** React.js (Vite), Tailwind CSS, React Router, Axios, Chart.js (`react-chartjs-2`), Lucide Icons
 - **Backend:** Node.js, Express.js, JWT (`jsonwebtoken`), `bcryptjs`
@@ -16,7 +16,7 @@ CoachMate is a full-stack web application for coaching institute teachers and ad
 
 ---
 
-## Project Structure
+### 📂Project Structure
 
 ```text
 ├── backend/
@@ -43,7 +43,7 @@ CoachMate is a full-stack web application for coaching institute teachers and ad
 
 ---
 
-## Setup & Running Locally
+### Setup & Running Locally
 
 ### 1. Start MongoDB
 
@@ -77,14 +77,14 @@ npm run dev                   # Starts Vite dev server on http://localhost:5173
 
 ---
 
-## Demo Credentials
+### Demo Credentials
 
 - **Email:** `anjali@coachmate.edu`
 - **Password:** `teacher123`
 
 ---
 
-## Implemented API Endpoints
+### Implemented API Endpoints
 
 - `GET /api/health` — Database & API health check
 - `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me`
