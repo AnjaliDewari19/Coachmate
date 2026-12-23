@@ -32,13 +32,13 @@ CoachMate is a full-stack web application for coaching institute teachers and ad
 │   ├── .env.example
 │   └── package.json
 ├── frontend/
-│   ├── src/
-│   │   ├── api/axios.js          # Axios instance with JWT interceptor
-│   │   ├── components/           # Layout, ProtectedRoute, StatCard
-│   │   ├── context/              # AuthContext, ToastContext
-│   │   └── pages/                # Login, Dashboard, Students, StudentProfile, Fees, Marks, Attendance
-│   └── package.json
-└── docker-compose.yml            # Local MongoDB 7 container
+   ├── src/
+   │   ├── api/axios.js          # Axios instance with JWT interceptor
+   │   ├── components/           # Layout, ProtectedRoute, StatCard
+   │   ├── context/              # AuthContext, ToastContext
+   │   └── pages/                # Login, Dashboard, Students, StudentProfile, Fees, Marks, Attendance
+   └── package.json
+
 ```
 
 ---
