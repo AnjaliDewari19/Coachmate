@@ -14,6 +14,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 const allowedOrigins = new Set([
+  'http://localhost:5173',
   'https://exquisite-moxie-40fda4.netlify.app',
   ...(process.env.CLIENT_URL || '')
     .split(',')
