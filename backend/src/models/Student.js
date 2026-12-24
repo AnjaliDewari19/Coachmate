@@ -8,6 +8,7 @@ const studentSchema = new mongoose.Schema(
     phone: { type: String, trim: true, default: null },
     parent_phone: { type: String, trim: true, default: null },
     total_fee: { type: Number, required: true, min: 0, default: 0 },
+    profile_photo: { type: String, default: null },
     joined_date: { type: String, default: () => new Date().toISOString().slice(0, 10) },
   },
   {

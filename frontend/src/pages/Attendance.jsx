@@ -74,18 +74,18 @@ export default function Attendance() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Absentee & Attendance Sheet</h1>
-        <p className="text-sm text-slate-500">Mark daily class-wise attendance and monitor frequent absentees</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Absentee & Attendance Sheet</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Mark daily class-wise attendance and monitor frequent absentees</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Bulk Marking Form */}
-        <form onSubmit={handleBulkSubmit} className="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-5 border-b border-slate-200 flex flex-wrap items-center gap-3 bg-slate-50">
+        <form onSubmit={handleBulkSubmit} className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-3 bg-slate-50 dark:bg-slate-800/60">
             <select
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
-              className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white outline-none focus:ring-2 focus:ring-brand-500"
+              className="px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500"
             >
               {[6, 7, 8, 9, 10, 11, 12].map((c) => (
                 <option key={c} value={c}>Class {c}</option>
@@ -94,7 +94,7 @@ export default function Attendance() {
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white outline-none focus:ring-2 focus:ring-brand-500"
+              className="px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500"
             >
               {subjects.map((sub) => (
                 <option key={sub} value={sub}>{sub}</option>
@@ -104,7 +104,7 @@ export default function Attendance() {
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white outline-none focus:ring-2 focus:ring-brand-500"
+              className="px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500"
             />
             <button
               type="submit"
@@ -115,7 +115,7 @@ export default function Attendance() {
             </button>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {loading ? (
               <div className="p-8 text-center text-slate-400 text-sm">Loading class roster...</div>
             ) : students.length === 0 ? (
@@ -126,10 +126,10 @@ export default function Attendance() {
                 return (
                   <div key={s.id} className="px-5 py-3.5 flex items-center justify-between">
                     <div>
-                      <Link to={`/students/${s.id}`} className="font-semibold text-sm text-slate-900 hover:text-brand-600">
+                      <Link to={`/students/${s.id}`} className="font-semibold text-sm text-slate-900 dark:text-slate-100 hover:text-brand-600 dark:hover:text-indigo-400">
                         {s.full_name}
                       </Link>
-                      <p className="text-xs text-slate-500">{s.roll_number}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{s.roll_number}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -138,7 +138,7 @@ export default function Attendance() {
                         className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                           isPresent
                             ? 'bg-emerald-600 text-white border-emerald-600'
-                            : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
                         }`}
                       >
                         <Check className="w-3.5 h-3.5" /> Present
@@ -149,7 +149,7 @@ export default function Attendance() {
                         className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                           !isPresent
                             ? 'bg-rose-600 text-white border-rose-600'
-                            : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
                         }`}
                       >
                         <X className="w-3.5 h-3.5" /> Absent
@@ -163,10 +163,10 @@ export default function Attendance() {
         </form>
 
         {/* Frequent Absentees Highlight */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
           <div className="flex items-center gap-2 mb-4">
-            <AlertTriangle className="w-5 h-5 text-rose-600" />
-            <h2 className="text-base font-semibold text-slate-900">Frequent Absentees</h2>
+            <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Frequent Absentees</h2>
           </div>
           <div className="space-y-3">
             {absentees.length === 0 ? (
@@ -176,15 +176,15 @@ export default function Attendance() {
                 <Link
                   key={a.student_id}
                   to={`/students/${a.student_id}`}
-                  className="block p-3 rounded-lg border border-slate-200 hover:border-rose-300 hover:bg-rose-50/40 transition-colors"
+                  className="block p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-rose-300 dark:hover:border-rose-500/50 hover:bg-rose-50/40 dark:hover:bg-rose-500/10 transition-colors"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-sm text-slate-900">{a.full_name}</span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                    <span className="font-semibold text-sm text-slate-900 dark:text-slate-100">{a.full_name}</span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400">
                       {a.absent_count} absent
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     Class {a.class_level} • Attendance: {a.attendance_rate}%
                   </p>
                 </Link>
@@ -195,13 +195,13 @@ export default function Attendance() {
       </div>
 
       {/* Recent Attendance Log */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200">
-          <h2 className="text-base font-semibold text-slate-900">Recent Class {selectedClass} Attendance Log</h2>
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Recent Class {selectedClass} Attendance Log</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
               <tr>
                 <th className="px-5 py-3">Date</th>
                 <th className="px-5 py-3">Student</th>
@@ -209,18 +209,18 @@ export default function Attendance() {
                 <th className="px-5 py-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {records.slice(0, 20).map((r) => (
                 <tr key={r.id}>
                   <td className="px-5 py-3">{r.date?.slice(0, 10)}</td>
-                  <td className="px-5 py-3 font-medium">{r.full_name}</td>
+                  <td className="px-5 py-3 font-medium text-slate-900 dark:text-slate-100">{r.full_name}</td>
                   <td className="px-5 py-3">{r.subject}</td>
                   <td className="px-5 py-3">
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         r.status === 'Present'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-rose-50 text-rose-700'
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
+                          : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400'
                       }`}
                     >
                       {r.status}

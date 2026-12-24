@@ -14,11 +14,14 @@ import {
 import { Bar, Line } from 'react-chartjs-2';
 import { ArrowLeft, Phone, AlertTriangle, IndianRupee, Award, CalendarCheck } from 'lucide-react';
 import api from '../api/axios';
+import { useTheme } from '../context/ThemeContext';
+import StudentAvatar from '../components/StudentAvatar';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip, Legend);
 
 export default function StudentProfile() {
   const { id } = useParams();
+  const { isDark } = useTheme();
   const [profile, setProfile] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
@@ -33,12 +36,12 @@ export default function StudentProfile() {
   }, [id]);
 
   if (loading) {
-    return <div className="p-8 text-center text-slate-500">Loading unified student profile...</div>;
+    return <div className="p-8 text-center text-slate-500 dark:text-slate-400">Loading unified student profile...</div>;
   }
 
   if (error || !profile) {
     return (
-      <div className="p-6 bg-red-50 border border-red-200 rounded-xl text-red-700">
+      <div className="p-6 bg-red-50 border border-red-200 rounded-xl text-red-700 dark:bg-red-950/60 dark:border-red-900 dark:text-red-300">
         {error || 'Student not found'}
       </div>
     );
@@ -46,6 +49,8 @@ export default function StudentProfile() {
 
   const { student, feeSummary, feePayments, marks, subjectPerformance, attendanceSummary, attendance } = profile;
   const weakSubjects = subjectPerformance.filter((s) => s.avg_percent < 65);
+  const tickColor = isDark ? '#94a3b8' : '#64748b';
+  const gridColor = isDark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(148, 163, 184, 0.25)';
 
   const subjectChartData = {
     labels: subjectPerformance.map((s) => s.subject),
@@ -67,8 +72,8 @@ export default function StudentProfile() {
       {
         label: 'Score (%)',
         data: marks.map((m) => m.percentage),
-        borderColor: '#4f46e5',
-        backgroundColor: 'rgba(79, 70, 229, 0.15)',
+        borderColor: isDark ? '#818cf8' : '#4f46e5',
+        backgroundColor: isDark ? 'rgba(129, 140, 248, 0.2)' : 'rgba(79, 70, 229, 0.15)',
         tension: 0.3,
         fill: true,
       },
@@ -78,34 +83,41 @@ export default function StudentProfile() {
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    scales: { y: { beginAtZero: true, max: 100 } },
+    scales: {
+      x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+      y: { beginAtZero: true, max: 100, ticks: { color: tickColor }, grid: { color: gridColor } },
+    },
     plugins: { legend: { display: false } },
   };
 
   return (
     <div className="space-y-6">
-      <Link to="/students" className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-brand-600">
+      <Link to="/students" className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-indigo-400">
         <ArrowLeft className="w-4 h-4" />
         <span>Back to Students</span>
       </Link>
 
       {/* Header Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-brand-600 text-white flex items-center justify-center text-xl font-bold">
-            {student.full_name.charAt(0)}
-          </div>
+          <StudentAvatar
+            src={student.profile_photo}
+            name={student.full_name}
+            size="xl"
+            shape="rounded"
+            className="shadow-sm"
+          />
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-2xl font-bold text-slate-900">{student.full_name}</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">{student.full_name}</h1>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                 Class {student.class_level}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 {student.roll_number}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-500 dark:text-slate-400">
               {student.phone && (
                 <span className="inline-flex items-center gap-1">
                   <Phone className="w-3.5 h-3.5" /> Student: {student.phone}
@@ -122,33 +134,33 @@ export default function StudentProfile() {
         </div>
 
         <div className="grid grid-cols-3 gap-3 text-center">
-          <div className="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs text-slate-500 flex items-center justify-center gap-1">
+          <div className="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1">
               <IndianRupee className="w-3.5 h-3.5" /> Pending
             </p>
-            <p className="text-base font-bold text-slate-900 mt-0.5">
+            <p className="text-base font-bold text-slate-900 dark:text-slate-100 mt-0.5">
               ₹{feeSummary.pending_amount.toLocaleString('en-IN')}
             </p>
           </div>
-          <div className="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs text-slate-500 flex items-center justify-center gap-1">
+          <div className="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1">
               <Award className="w-3.5 h-3.5" /> Subjects
             </p>
-            <p className="text-base font-bold text-slate-900 mt-0.5">{subjectPerformance.length}</p>
+            <p className="text-base font-bold text-slate-900 dark:text-slate-100 mt-0.5">{subjectPerformance.length}</p>
           </div>
-          <div className="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs text-slate-500 flex items-center justify-center gap-1">
+          <div className="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1">
               <CalendarCheck className="w-3.5 h-3.5" /> Attendance
             </p>
-            <p className="text-base font-bold text-slate-900 mt-0.5">{attendanceSummary.attendance_rate}%</p>
+            <p className="text-base font-bold text-slate-900 dark:text-slate-100 mt-0.5">{attendanceSummary.attendance_rate}%</p>
           </div>
         </div>
       </div>
 
       {/* Weak Subjects Alert */}
       {weakSubjects.length > 0 && (
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-sm text-amber-900">
-          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 dark:bg-amber-950/50 dark:border-amber-900 flex items-start gap-3 text-sm text-amber-900 dark:text-amber-200">
+          <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold">Needs Extra Attention:</span>{' '}
             {weakSubjects.map((s) => `${s.subject} (${s.avg_percent}%)`).join(', ')}
@@ -157,7 +169,7 @@ export default function StudentProfile() {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-slate-200 overflow-x-auto">
+      <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
         {[
           { id: 'overview', label: 'Performance Charts' },
           { id: 'fees', label: `Fee History (${feePayments.length})` },
@@ -169,8 +181,8 @@ export default function StudentProfile() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
               activeTab === tab.id
-                ? 'border-brand-600 text-brand-600'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
+                ? 'border-brand-600 text-brand-600 dark:text-indigo-400 dark:border-indigo-400'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
             }`}
           >
             {tab.label}
@@ -181,8 +193,8 @@ export default function StudentProfile() {
       {/* Tab Content */}
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900 mb-4">Subject-wise Average (%)</h2>
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">Subject-wise Average (%)</h2>
             <div className="h-64">
               {subjectPerformance.length > 0 ? (
                 <Bar data={subjectChartData} options={chartOptions} />
@@ -193,8 +205,8 @@ export default function StudentProfile() {
               )}
             </div>
           </div>
-          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900 mb-4">Test-over-Test Progression</h2>
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">Test-over-Test Progression</h2>
             <div className="h-64">
               {marks.length > 0 ? (
                 <Line data={progressionChartData} options={chartOptions} />
@@ -209,14 +221,14 @@ export default function StudentProfile() {
       )}
 
       {activeTab === 'fees' && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-6 text-sm">
-            <div>Total Fee: <span className="font-bold">₹{feeSummary.total_fee.toLocaleString('en-IN')}</span></div>
-            <div>Paid: <span className="font-bold text-emerald-700">₹{feeSummary.paid_amount.toLocaleString('en-IN')}</span></div>
-            <div>Pending: <span className="font-bold text-amber-700">₹{feeSummary.pending_amount.toLocaleString('en-IN')}</span></div>
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div className="p-5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-6 text-sm text-slate-700 dark:text-slate-300">
+            <div>Total Fee: <span className="font-bold text-slate-900 dark:text-slate-100">₹{feeSummary.total_fee.toLocaleString('en-IN')}</span></div>
+            <div>Paid: <span className="font-bold text-emerald-700 dark:text-emerald-400">₹{feeSummary.paid_amount.toLocaleString('en-IN')}</span></div>
+            <div>Pending: <span className="font-bold text-amber-700 dark:text-amber-400">₹{feeSummary.pending_amount.toLocaleString('en-IN')}</span></div>
           </div>
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
               <tr>
                 <th className="px-5 py-3">Date</th>
                 <th className="px-5 py-3">Amount Paid</th>
@@ -224,20 +236,20 @@ export default function StudentProfile() {
                 <th className="px-5 py-3">Remarks</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {feePayments.length === 0 ? (
                 <tr><td colSpan={4} className="px-5 py-8 text-center text-slate-400">No payments recorded yet.</td></tr>
               ) : (
                 feePayments.map((p) => (
                   <tr key={p.id}>
                     <td className="px-5 py-3">{p.payment_date?.slice(0, 10)}</td>
-                    <td className="px-5 py-3 font-semibold">₹{p.amount_paid.toLocaleString('en-IN')}</td>
+                    <td className="px-5 py-3 font-semibold text-slate-900 dark:text-slate-100">₹{p.amount_paid.toLocaleString('en-IN')}</td>
                     <td className="px-5 py-3">
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
                         {p.status}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-slate-500">{p.remarks || '—'}</td>
+                    <td className="px-5 py-3 text-slate-500 dark:text-slate-400">{p.remarks || '—'}</td>
                   </tr>
                 ))
               )}
@@ -247,9 +259,9 @@ export default function StudentProfile() {
       )}
 
       {activeTab === 'marks' && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
               <tr>
                 <th className="px-5 py-3">Test</th>
                 <th className="px-5 py-3">Subject</th>
@@ -258,17 +270,17 @@ export default function StudentProfile() {
                 <th className="px-5 py-3">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {marks.length === 0 ? (
                 <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-400">No marks recorded yet.</td></tr>
               ) : (
                 marks.map((m) => (
                   <tr key={m.id}>
-                    <td className="px-5 py-3 font-medium">{m.test_name}</td>
+                    <td className="px-5 py-3 font-medium text-slate-900 dark:text-slate-100">{m.test_name}</td>
                     <td className="px-5 py-3">{m.subject}</td>
                     <td className="px-5 py-3">{m.marks_obtained} / {m.max_marks}</td>
-                    <td className="px-5 py-3 font-semibold">{m.percentage}%</td>
-                    <td className="px-5 py-3 text-slate-500">{m.test_date?.slice(0, 10)}</td>
+                    <td className="px-5 py-3 font-semibold text-slate-900 dark:text-slate-100">{m.percentage}%</td>
+                    <td className="px-5 py-3 text-slate-500 dark:text-slate-400">{m.test_date?.slice(0, 10)}</td>
                   </tr>
                 ))
               )}
@@ -278,21 +290,21 @@ export default function StudentProfile() {
       )}
 
       {activeTab === 'attendance' && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-6 text-sm">
-            <div>Total Classes: <span className="font-bold">{attendanceSummary.total_classes}</span></div>
-            <div>Present: <span className="font-bold text-emerald-700">{attendanceSummary.present_count}</span></div>
-            <div>Absent: <span className="font-bold text-rose-700">{attendanceSummary.absent_count}</span></div>
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div className="p-5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-6 text-sm text-slate-700 dark:text-slate-300">
+            <div>Total Classes: <span className="font-bold text-slate-900 dark:text-slate-100">{attendanceSummary.total_classes}</span></div>
+            <div>Present: <span className="font-bold text-emerald-700 dark:text-emerald-400">{attendanceSummary.present_count}</span></div>
+            <div>Absent: <span className="font-bold text-rose-700 dark:text-rose-400">{attendanceSummary.absent_count}</span></div>
           </div>
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
               <tr>
                 <th className="px-5 py-3">Date</th>
                 <th className="px-5 py-3">Subject</th>
                 <th className="px-5 py-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {attendance.length === 0 ? (
                 <tr><td colSpan={3} className="px-5 py-8 text-center text-slate-400">No attendance records yet.</td></tr>
               ) : (
@@ -304,8 +316,8 @@ export default function StudentProfile() {
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           a.status === 'Present'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-rose-50 text-rose-700'
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
+                            : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400'
                         }`}
                       >
                         {a.status}

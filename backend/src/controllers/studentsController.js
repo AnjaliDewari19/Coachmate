@@ -150,9 +150,36 @@ async function getStudentById(req, res, next) {
   }
 }
 
+const MAX_PHOTO_LENGTH = 2 * 1024 * 1024; // ~2MB base64 data URL cap
+
+function sanitizeProfilePhoto(photo) {
+  if (photo === null || photo === undefined || photo === '') return null;
+  if (typeof photo !== 'string') return { error: 'Invalid profile photo format' };
+  const trimmed = photo.trim();
+  if (!trimmed) return null;
+  if (trimmed.length > MAX_PHOTO_LENGTH) {
+    return { error: 'Profile photo is too large. Please upload a smaller image.' };
+  }
+  const isDataUrl = /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(trimmed);
+  const isHttpUrl = /^https?:\/\//i.test(trimmed);
+  if (!isDataUrl && !isHttpUrl) {
+    return { error: 'Profile photo must be a valid image file or URL' };
+  }
+  return trimmed;
+}
+
 async function createStudent(req, res, next) {
   try {
-    const { full_name, class_level, roll_number, phone, parent_phone, total_fee, joined_date } = req.body;
+    const {
+      full_name,
+      class_level,
+      roll_number,
+      phone,
+      parent_phone,
+      total_fee,
+      joined_date,
+      profile_photo,
+    } = req.body;
     if (!full_name || !class_level || !roll_number) {
       return res.status(400).json({ message: 'Full name, class level, and roll number are required' });
     }
@@ -162,6 +189,11 @@ async function createStudent(req, res, next) {
       return res.status(400).json({ message: 'Class level must be between 6 and 12' });
     }
 
+    const photo = sanitizeProfilePhoto(profile_photo);
+    if (photo && typeof photo === 'object' && photo.error) {
+      return res.status(400).json({ message: photo.error });
+    }
+
     const student = await Student.create({
       full_name: full_name.trim(),
       class_level: cls,
@@ -169,6 +201,7 @@ async function createStudent(req, res, next) {
       phone: phone ? phone.trim() : null,
       parent_phone: parent_phone ? parent_phone.trim() : null,
       total_fee: Number(total_fee || 0),
+      profile_photo: photo,
       joined_date: joined_date || new Date().toISOString().slice(0, 10),
     });
 
@@ -183,7 +216,16 @@ async function createStudent(req, res, next) {
 
 async function updateStudent(req, res, next) {
   try {
-    const { full_name, class_level, roll_number, phone, parent_phone, total_fee, joined_date } = req.body;
+    const {
+      full_name,
+      class_level,
+      roll_number,
+      phone,
+      parent_phone,
+      total_fee,
+      joined_date,
+      profile_photo,
+    } = req.body;
     if (!full_name || !class_level || !roll_number) {
       return res.status(400).json({ message: 'Full name, class level, and roll number are required' });
     }
@@ -203,6 +245,13 @@ async function updateStudent(req, res, next) {
     };
     if (joined_date) {
       updateData.joined_date = joined_date;
+    }
+    if (profile_photo !== undefined) {
+      const photo = sanitizeProfilePhoto(profile_photo);
+      if (photo && typeof photo === 'object' && photo.error) {
+        return res.status(400).json({ message: photo.error });
+      }
+      updateData.profile_photo = photo;
     }
 
     const student = await Student.findByIdAndUpdate(req.params.id, updateData, {
