@@ -5,6 +5,7 @@ node_modules/
 .env
 backend/.env
 frontend/.env
+.env.example/
 
 # Build outputs
 frontend/dist/
@@ -14,3 +15,4 @@ backend/dist/
 *.log
 .DS_Store
 Thumbs.db
+render.yaml/
