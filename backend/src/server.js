@@ -22,11 +22,15 @@ const allowedOrigins = new Set([
     .filter(Boolean),
 ]);
 
+function isAllowedVercelOrigin(origin) {
+  return /^https:\/\/coachmate(?:-[a-z0-9-]+)?\.vercel\.app$/.test(origin);
+}
+
 app.use(cors({
   origin(origin, callback) {
     if (!origin) return callback(null, true);
     const normalized = origin.replace(/\/$/, '');
-    if (allowedOrigins.has(normalized)) {
+    if (allowedOrigins.has(normalized) || isAllowedVercelOrigin(normalized)) {
       return callback(null, true);
     }
     return callback(new Error(`CORS blocked for origin: ${origin}`));
