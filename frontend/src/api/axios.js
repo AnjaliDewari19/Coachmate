@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const defaultBaseURL = import.meta.env.DEV
   ? '/api'
-  : 'https://coachmate-backened.onrender.com/api';
+  : 'https://coachmate1.onrender.com';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || defaultBaseURL,
